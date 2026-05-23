@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 da Didi</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --roxo: #6f42c1; --roxo-dark: #5a32a3; --cinza-fundo: #f4f4f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--cinza-fundo); margin: 0; padding: 0; color: #333; }
+        
+        nav { background: var(--roxo); padding: 15px; display: flex; justify-content: space-around; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        nav button { background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; font-size: 14px; }
+        
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+        .tela { display: none; }
+        .tela.ativa { display: block; }
+
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .btn-roxo { background: var(--roxo); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; margin: 5px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        /* Estilo do Ranking para Foto */
+        #area-print { background: white; padding: 20px; border-radius: 15px; text-align: center; }
+        .logo-ranking { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--roxo); display: none; margin: 0 auto 10px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; color: #666; font-size: 12px; border-bottom: 2px solid #eee; padding: 8px; }
+        td { padding: 10px 8px; border-bottom: 1px solid #eee; text-align: left; }
+        
+        .jog-nome { font-weight: bold; font-size: 15px; display: block; }
+        .jog-dezenas { font-size: 11px; color: #777; letter-spacing: 1px; }
+        .dez-sorteada { color: #28a745; font-weight: bold; text-decoration: underline; }
+        .badge { background: var(--roxo); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+
+        /* Formulários */
+        textarea { width: 100%; height: 120px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; font-family: monospace; }
+        .item-lista { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .btn-lixo { color: #dc3545; border: none; background: none; cursor: pointer; }
+        .btn-edit { color: #007bff; border: none; background: none; cursor: pointer; margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button onclick="mudarTela('inicio')"><i class="fas fa-trophy"></i> Ranking</button>
+        <button onclick="mudarTela('sorteio')"><i class="fas fa-dice"></i> Sorteios</button>
+        <button onclick="mudarTela('jogadores')"><i class="fas fa-users-cog"></i> Jogadores</button>
+    </nav>
+
+    <div class="container">
+        
+        <section id="tela-inicio" class="tela ativa">
+            <div id="area-print">
+                <img id="logo-preview" class="logo-ranking" src="">
+                <h1 style="margin:0; color: var(--roxo);">Top 10 da Didi</h1>
+                <p id="info-semana" style="font-size: 12px; color: #888; margin-bottom: 15px;">Acompanhamento de Pontos</p>
+                
+                <table id="tabela-ranking">
+                    <thead>
+                        <tr>
+                            <th>JOGADOR / DEZENAS</th>
+                            <th style="text-align: center;">PTS</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <button class="btn-roxo" onclick="baixarImagem()" style="margin-top: 20px;">
+                <i class="fas fa-download"></i> BAIXAR IMAGEM PARA WHATSAPP
+            </button>
+            
+            <div class="card" style="margin-top: 20px;">
+                <label style="font-size: 13px; font-weight: bold;">Mudar Foto da Didi:</label>
+                <input type="file" id="upload-logo" accept="image/*" onchange="carregarLogo(event)" style="margin-top: 10px; font-size: 12px;">
+            </div>
+        </section>
+
+        <section id="tela-sorteio" class="tela">
+            <div class="card">
+                <h3>Novo Sorteio (5 dezenas)</h3>
+                <div style="display:flex; gap:8px; margin-bottom:15px;">
+                    <input type="number" id="s1" placeholder="--" style="width:18%; padding:10px; text-align:center; border-radius:8px; border:1px solid #ddd;">
+                    <input type="number" id="s2" placeholder="--" style="width:18%; padding:10px; text-align:center; border-radius:8px; border:1px solid #ddd;">
+                    <input type="number" id="s3" placeholder="--" style="width:18%; padding:10px; text-align:center; border-radius:8px; border:1px solid #ddd;">
+                    <input type="number" id="s4" placeholder="--" style="width:18%; padding:10px; text-align:center; border-radius:8px; border:1px solid #ddd;">
+                    <input type="number" id="s5" placeholder="--" style="width:18%; padding:10px; text-align:center; border-radius:8px; border:1px solid #ddd;">
+                </div>
+                <button class="btn-roxo" onclick="registrarSorteio()">Registrar Semana</button>
+                
+                <button onclick="zerarSorteios()" style="width:100%; background:none; border:1px solid #dc3545; color:#dc3545; padding:12px; border-radius:8px; margin-top:15px; cursor:pointer; font-weight:bold;">
+                    <i class="fas fa-sync-alt"></i> ZERAR SORTEIOS (MANTER JOGADORES)
+                </button>
+            </div>
+            <div class="card">
+                <h3>Histórico de Sorteios</h3>
+                <div id="lista-sorteios"></div>
+            </div>
+        </section>
+
+        <section id="tela-jogadores" class="tela">
+            <div class="card">
+                <h3>Cadastro em Massa</h3>
+                <p style="font-size:11px; color:#666;">Formatos aceitos: Nome e dezenas separados por vírgula ou traço, na mesma linha ou abaixo.</p>
+                <textarea id="massa-j" placeholder="Douglas 01-02-03...&#10;Douglas&#10;01,02,03..."></textarea>
+                <button class="btn-roxo" onclick="salvarEmMassa()">Cadastrar Todos</button>
+            </div>
+            
+            <div class="card">
+                <h3>Gerenciar Jogadores</h3>
+                <div id="lista-gerenciar"></div>
+                <button onclick="reiniciarJogo()" style="width:100%; background:none; border:1px solid #dc3545; color:#dc3545; padding:12px; border-radius:8px; margin-top:20px; cursor:pointer; font-weight:bold;">
+                    <i class="fas fa-trash-alt"></i> REINICIAR JOGO COMPLETO
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('bolao_didi_v5')) || { jogadores: [], sorteios: [] };
+
+        function mudarTela(id) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById('tela-' + id).classList.add('ativa');
+            renderizar();
+        }
+
+        function carregarLogo(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const output = document.getElementById('logo-preview');
+                output.src = reader.result;
+                output.style.display = 'block';
+                localStorage.setItem('logo_didi', reader.result);
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // Função de cadastro em massa inteligente atualizada para aceitar os novos formatos
+        function salvarEmMassa() {
+            const texto = document.getElementById('massa-j').value.trim();
+            if (!texto) return;
+
+            const linhas = texto.split('\n').map(l => l.trim()).filter(l => l !== "");
+            let novos = 0;
+            let i = 0;
+
+            while (i < linhas.length) {
+                let linhaAtual = linhas[i];
+                let blocoNumeros = linhaAtual.match(/(?:\d{1,2}[,-]){9}\d{1,2}/);
+
+                if (blocoNumeros) {
+                    let dezStr = blocoNumeros[0];
+                    let nome = linhaAtual.replace(dezStr, '').trim();
+                    let dezenas = dezStr.split(/[,-]/).map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+                    const repetidos = dezenas.filter((item, index) => dezenas.indexOf(item) !== index);
+                    
+                    if (dezenas.length !== 10) { alert(`Erro em ${nome || 'Jogador'}: Precisa de 10 dezenas.`); i++; continue; }
+                    if (repetidos.length > 0) { alert(`Erro em ${nome || 'Jogador'}: Dezena repetida (${repetidos[0]}).`); i++; continue; }
+
+                    db.jogadores.push({ id: Date.now() + i, nome: nome || "Sem Nome", dezenas });
+                    novos++;
+                    i++;
+                } else {
+                    let nome = linhaAtual;
+                    let proximaLinha = linhas[i + 1];
+
+                    if (proximaLinha) {
+                        let blocoProxima = proximaLinha.match(/(?:\d{1,2}[,-]){9}\d{1,2}/);
+                        if (blocoProxima) {
+                            let dezenas = blocoProxima[0].split(/[,-]/).map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+                            const repetidos = dezenas.filter((item, index) => dezenas.indexOf(item) !== index);
+
+                            if (dezenas.length !== 10) { alert(`Erro em ${nome}: Precisa de 10 dezenas.`); i += 2; continue; }
+                            if (repetidos.length > 0) { alert(`Erro em ${nome}: Dezena repetida (${repetidos[0]}).`); i += 2; continue; }
+
+                            db.jogadores.push({ id: Date.now() + i, nome, dezenas });
+                            novos++;
+                        }
+                    }
+                    i += 2;
+                }
+            }
+            document.getElementById('massa-j').value = "";
+            atualizarDB();
+            alert(novos + " Jogadores cadastrados!");
+        }
+
+        function editarNome(id) {
+            const jog = db.jogadores.find(j => j.id === id);
+            const novo = prompt("Novo nome:", jog.nome);
+            if (novo) { jog.nome = novo; atualizarDB(); }
+        }
+
+        function registrarSorteio() {
+            const nums = [1,2,3,4,5].map(i => parseInt(document.getElementById('s'+i).value));
+            if (nums.some(isNaN)) return alert("Preencha os 5 números!");
+            db.sorteios.push({ id: Date.now(), numeros: nums });
+            [1,2,3,4,5].forEach(i => document.getElementById('s'+i).value = '');
+            atualizarDB();
+        }
+
+        function deletar(tipo, id) {
+            if (confirm("Tem certeza que deseja excluir?")) {
+                db[tipo] = db[tipo].filter(x => x.id !== id);
+                atualizarDB();
+            }
+        }
+
+        // Nova função para zerar apenas sorteios e manter os participantes intactos
+        function zerarSorteios() {
+            if (confirm("Deseja apagar apenas os sorteios? Os jogadores e dezenas cadastrados serão mantidos.")) {
+                db.sorteios = [];
+                atualizarDB();
+            }
+        }
+
+        function reiniciarJogo() {
+            if (confirm("ISSO APAGARÁ TUDO! Deseja reiniciar o jogo?")) {
+                db = { jogadores: [], sorteios: [] };
+                atualizarDB();
+            }
+        }
+
+        function atualizarDB() {
+            localStorage.setItem('bolao_didi_v5', JSON.stringify(db));
+            renderizar();
+        }
+
+        function renderizar() {
+            const acumulados = [...new Set(db.sorteios.flatMap(s => s.numeros))];
+            
+            // Render Ranking
+            const bRanking = document.querySelector('#tabela-ranking tbody');
+            bRanking.innerHTML = '';
+            const ranking = [...db.jogadores].sort((a,b) => {
+                const acA = a.dezenas.filter(d => acumulados.includes(d)).length;
+                const acB = b.dezenas.filter(d => acumulados.includes(d)).length;
+                return acB - acA;
+            });
+
+            ranking.forEach((j, i) => {
+                const acertos = j.dezenas.filter(d => acumulados.includes(d)).length;
+                const dezHtml = j.dezenas.map(d => `<span class="${acumulados.includes(d) ? 'dez-sorteada' : ''}">${d < 10 ? '0'+d : d}</span>`).join(' ');
+                bRanking.innerHTML += `<tr>
+                    <td><span class="jog-nome">${i+1}º ${j.nome}</span><span class="jog-dezenas">${dezHtml}</span></td>
+                    <td style="text-align:center;"><span class="badge">${acertos}</span></td>
+                </tr>`;
+            });
+
+            // Render Gerenciar Jogadores
+            const listJ = document.getElementById('lista-gerenciar');
+            listJ.innerHTML = '';
+            db.jogadores.forEach(j => {
+                listJ.innerHTML += `<div class="item-lista">
+                    <span>${j.nome}</span>
+                    <div>
+                        <button class="btn-edit" onclick="editarNome(${j.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-lixo" onclick="deletar('jogadores', ${j.id})"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>`;
+            });
+
+            // Render Sorteios
+            const listS = document.getElementById('lista-sorteios');
+            listS.innerHTML = '';
+            db.sorteios.forEach((s, idx) => {
+                listS.innerHTML += `<div class="item-lista">
+                    <button class="btn-lixo" onclick="deletar('sorteios', ${s.id})"><i class="fas fa-trash-alt"></i></button>
+                    <span>Sorteio ${idx+1}: <strong>${s.numeros.join(' - ')}</strong></span>
+                </div>`;
+            });
+
+            // Mostrar Foto Salva
+            const logoSalva = localStorage.getItem('logo_didi');
+            if (logoSalva) {
+                const img = document.getElementById('logo-preview');
+                img.src = logoSalva;
+                img.style.display = 'block';
+            }
+        }
+
+        function baixarImagem() {
+            const area = document.getElementById('area-print');
+            html2canvas(area, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Ranking-Top10-Didi.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        renderizar();
+    </script>
+</body>
+</html>
